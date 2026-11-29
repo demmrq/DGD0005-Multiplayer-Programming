@@ -64,7 +64,22 @@ public class LevelRestarter : MonoBehaviour
         if (manager == null || !manager.ClientManager.Started || Time.unscaledTime < nextRequestTime)
             return;
         nextRequestTime = Time.unscaledTime + requestCooldown;
+        FreezeLocalPlayer();
+        showFailedUntil = Time.unscaledTime + failDelay + 1.5f;
         manager.ClientManager.Broadcast(new LevelFailedRequest());
+    }
+
+    private static void FreezeLocalPlayer()
+    {
+        PlayerController local = PlayerController.Local;
+        if (local == null)
+            return;
+        local.enabled = false;
+        Rigidbody2D body = local.GetComponent<Rigidbody2D>();
+        if (body == null)
+            return;
+        body.linearVelocity = Vector2.zero;
+        body.bodyType = RigidbodyType2D.Kinematic;
     }
 
     private void OnFailedRequest(NetworkConnection conn, LevelFailedRequest message, Channel channel)
@@ -141,6 +156,7 @@ public class LevelRestarter : MonoBehaviour
 
     private void OnFailedNotice(LevelFailedNotice message, Channel channel)
     {
+        FreezeLocalPlayer();
         showFailedUntil = Time.unscaledTime + failDelay + 1.5f;
     }
 
