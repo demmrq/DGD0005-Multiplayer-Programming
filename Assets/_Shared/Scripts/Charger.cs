@@ -9,7 +9,7 @@ public class Charger : PowerSource
     [SerializeField] private Vector2 detectSize = new Vector2(1.6f, 1.5f);
     [SerializeField] private Vector2 detectOffset = new Vector2(0f, 0.75f);
     [SerializeField] private Vector2 checkpointOffset = new Vector2(0f, 0.05f);
-    [SerializeField] private float activeDuration = 10f;
+    [SerializeField] private float activeDuration = 5f;
     [SerializeField] private float serverRangeMargin = 0.5f;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Sprite offSprite;
