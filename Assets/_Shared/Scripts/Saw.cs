@@ -12,6 +12,7 @@ public class Saw : MonoBehaviour
     [SerializeField] private Transform blade;
     [SerializeField] private LineRenderer track;
     [SerializeField] private float trackPadding = 0.6f;
+    [SerializeField] private float killRadius = 0.5f;
 
     private Rigidbody2D body;
     private Vector2 start;
@@ -63,7 +64,23 @@ public class Saw : MonoBehaviour
 
     private void FixedUpdate()
     {
-        body.MovePosition(start + Vector2.up * Offset());
+        Vector2 next = start + Vector2.up * Offset();
+        body.MovePosition(next);
+        CheckLocalPlayer(body.position);
+        CheckLocalPlayer(next);
+    }
+
+    private void CheckLocalPlayer(Vector2 center)
+    {
+        PlayerController local = PlayerController.Local;
+        if (local == null || !local.enabled)
+            return;
+        Collider2D col = local.GetComponent<Collider2D>();
+        if (col == null)
+            return;
+        Vector2 closest = col.bounds.ClosestPoint(center);
+        if ((closest - center).sqrMagnitude <= killRadius * killRadius)
+            TryFail(col);
     }
 
     private void Update()

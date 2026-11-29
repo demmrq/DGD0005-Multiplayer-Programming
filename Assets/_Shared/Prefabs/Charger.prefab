@@ -110,7 +110,7 @@ MonoBehaviour:
   detectSize: {x: 1.6, y: 1.5}
   detectOffset: {x: 0, y: 0.75}
   checkpointOffset: {x: 0, y: 0.05}
-  activeDuration: 5
+  activeDuration: 10
   serverRangeMargin: 0.5
   spriteRenderer: {fileID: 6563634984438184322}
   offSprite: {fileID: 21300000, guid: 079c5584fbf7602419f470adc1e82390, type: 3}

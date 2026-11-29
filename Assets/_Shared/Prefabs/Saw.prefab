@@ -98,7 +98,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.4
+  m_Radius: 0.5
 --- !u!114 &1362487958233932354
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119,6 +119,7 @@ MonoBehaviour:
   blade: {fileID: 4686398382068650478}
   track: {fileID: 3583138609749605942}
   trackPadding: 0.6
+  killRadius: 0.5
 --- !u!1 &5749604914893135661
 GameObject:
   m_ObjectHideFlags: 0
