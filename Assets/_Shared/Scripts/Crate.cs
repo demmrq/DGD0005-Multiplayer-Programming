@@ -12,6 +12,24 @@ public class Crate : NetworkBehaviour
     private Rigidbody2D body;
     private Vector2 startPosition;
     private float lastRequestTime = -1f;
+    private float pullVelocity;
+    private float pullUntil = -1f;
+
+    public bool HasControl => SimulatesHere();
+
+    public void RequestControl()
+    {
+        if (HasControl || Time.time - lastRequestTime < requestInterval)
+            return;
+        lastRequestTime = Time.time;
+        RequestOwnership();
+    }
+
+    public void Pull(float velocityX)
+    {
+        pullVelocity = velocityX;
+        pullUntil = Time.time + 0.08f;
+    }
 
     private void Awake()
     {
@@ -67,13 +85,24 @@ public class Crate : NetworkBehaviour
     {
         if (!SimulatesHere())
             return;
-        body.linearVelocity = new Vector2(body.linearVelocity.x * 0.85f, body.linearVelocity.y);
+        float vx = Time.time <= pullUntil ? pullVelocity : body.linearVelocity.x * 0.85f;
+        body.linearVelocity = new Vector2(vx, body.linearVelocity.y);
         if (body.position.y < killY)
-        {
-            body.linearVelocity = Vector2.zero;
-            body.position = startPosition;
-            transform.position = startPosition;
-        }
+            ResetToStart();
+    }
+
+    private void ResetToStart()
+    {
+        pullUntil = -1f;
+        body.linearVelocity = Vector2.zero;
+        body.position = startPosition;
+        transform.position = startPosition;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (SimulatesHere() && other.GetComponentInParent<Spikes>() != null)
+            ResetToStart();
     }
 
     private void OnCollisionStay2D(Collision2D collision)
