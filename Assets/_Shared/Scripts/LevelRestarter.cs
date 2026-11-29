@@ -33,6 +33,7 @@ public class LevelRestarter : MonoBehaviour
     private float nextRequestTime;
 
     public static LevelRestarter Instance { get; private set; }
+    public static bool Frozen { get; private set; }
 
     private void Start()
     {
@@ -40,6 +41,7 @@ public class LevelRestarter : MonoBehaviour
         if (manager == null)
             return;
         Instance = this;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnUnitySceneLoaded;
         manager.ServerManager.RegisterBroadcast<LevelFailedRequest>(OnFailedRequest);
         manager.ClientManager.RegisterBroadcast<LevelFailedNotice>(OnFailedNotice);
         manager.SceneManager.OnLoadEnd += OnLoadEnd;
@@ -51,6 +53,7 @@ public class LevelRestarter : MonoBehaviour
             Instance = null;
         if (manager == null)
             return;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnUnitySceneLoaded;
         if (manager.ServerManager != null)
             manager.ServerManager.UnregisterBroadcast<LevelFailedRequest>(OnFailedRequest);
         if (manager.ClientManager != null)
@@ -69,8 +72,15 @@ public class LevelRestarter : MonoBehaviour
         manager.ClientManager.Broadcast(new LevelFailedRequest());
     }
 
+    private void OnUnitySceneLoaded(UnityScene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        if (scene.name != transitionScene)
+            Frozen = false;
+    }
+
     private static void FreezeLocalPlayer()
     {
+        Frozen = true;
         PlayerController local = PlayerController.Local;
         if (local == null)
             return;

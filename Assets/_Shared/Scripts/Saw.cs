@@ -66,13 +66,15 @@ public class Saw : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (LevelRestarter.Frozen)
+            return;
         Vector2 next = start + Vector2.up * Offset();
+        if (CheckPlayers(body.position) || CheckPlayers(next))
+            return;
         body.MovePosition(next);
-        CheckPlayers(body.position);
-        CheckPlayers(next);
     }
 
-    private void CheckPlayers(Vector2 center)
+    private bool CheckPlayers(Vector2 center)
     {
         if (Time.time >= nextPlayerRefresh)
         {
@@ -80,10 +82,10 @@ public class Saw : MonoBehaviour
             players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
         }
         if (players == null)
-            return;
+            return false;
         foreach (PlayerController p in players)
         {
-            if (p == null || !p.enabled || !p.IsSpawned)
+            if (p == null || !p.IsSpawned)
                 continue;
             Collider2D col = p.GetComponent<Collider2D>();
             if (col == null)
@@ -92,12 +94,15 @@ public class Saw : MonoBehaviour
             if ((closest - center).sqrMagnitude > killRadius * killRadius)
                 continue;
             Fail(p);
-            return;
+            return true;
         }
+        return false;
     }
 
     private static void Fail(PlayerController player)
     {
+        if (LevelRestarter.Frozen)
+            return;
         if (LevelRestarter.Instance != null)
             LevelRestarter.Instance.RequestRestart();
         else if (player.IsOwner)
@@ -106,7 +111,7 @@ public class Saw : MonoBehaviour
 
     private void Update()
     {
-        if (blade != null)
+        if (blade != null && !LevelRestarter.Frozen)
             blade.Rotate(0f, 0f, -spinSpeed * Time.deltaTime);
     }
 
