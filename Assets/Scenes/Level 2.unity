@@ -2399,6 +2399,10 @@ PrefabInstance:
       propertyPath: WasActiveDuringEdit
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1788688911902921029, guid: 049103538f8ad4b4ca08c9cbb6d7cfb3, type: 3}
+      propertyPath: activeDuration
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 3176576571373803125, guid: 049103538f8ad4b4ca08c9cbb6d7cfb3, type: 3}
       propertyPath: m_Name
       value: Charger1
