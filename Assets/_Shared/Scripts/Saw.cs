@@ -16,6 +16,8 @@ public class Saw : MonoBehaviour
 
     private Rigidbody2D body;
     private Vector2 start;
+    private PlayerController[] players;
+    private float nextPlayerRefresh;
 
     private void Awake()
     {
@@ -66,21 +68,40 @@ public class Saw : MonoBehaviour
     {
         Vector2 next = start + Vector2.up * Offset();
         body.MovePosition(next);
-        CheckLocalPlayer(body.position);
-        CheckLocalPlayer(next);
+        CheckPlayers(body.position);
+        CheckPlayers(next);
     }
 
-    private void CheckLocalPlayer(Vector2 center)
+    private void CheckPlayers(Vector2 center)
     {
-        PlayerController local = PlayerController.Local;
-        if (local == null || !local.enabled)
+        if (Time.time >= nextPlayerRefresh)
+        {
+            nextPlayerRefresh = Time.time + 0.5f;
+            players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        }
+        if (players == null)
             return;
-        Collider2D col = local.GetComponent<Collider2D>();
-        if (col == null)
+        foreach (PlayerController p in players)
+        {
+            if (p == null || !p.enabled || !p.IsSpawned)
+                continue;
+            Collider2D col = p.GetComponent<Collider2D>();
+            if (col == null)
+                continue;
+            Vector2 closest = col.bounds.ClosestPoint(center);
+            if ((closest - center).sqrMagnitude > killRadius * killRadius)
+                continue;
+            Fail(p);
             return;
-        Vector2 closest = col.bounds.ClosestPoint(center);
-        if ((closest - center).sqrMagnitude <= killRadius * killRadius)
-            TryFail(col);
+        }
+    }
+
+    private static void Fail(PlayerController player)
+    {
+        if (LevelRestarter.Instance != null)
+            LevelRestarter.Instance.RequestRestart();
+        else if (player.IsOwner)
+            player.Kill();
     }
 
     private void Update()
@@ -102,12 +123,9 @@ public class Saw : MonoBehaviour
     private static void TryFail(Collider2D other)
     {
         PlayerController player = other.GetComponentInParent<PlayerController>();
-        if (player == null || !player.IsOwner || !player.enabled)
+        if (player == null || !player.enabled)
             return;
-        if (LevelRestarter.Instance != null)
-            LevelRestarter.Instance.RequestRestart();
-        else
-            player.Kill();
+        Fail(player);
     }
 
     private void OnDrawGizmos()
