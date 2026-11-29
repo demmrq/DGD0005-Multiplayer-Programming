@@ -766,9 +766,9 @@ MonoBehaviour:
   panelPixels:
     serializedVersion: 2
     x: 28
-    y: 16
+    y: 0
     width: 136
-    height: 176
+    height: 194
   interiorColor: {r: 0.04, g: 0.05, b: 0.08, a: 1}
   openTime: 0.4
   walkSpeed: 3
