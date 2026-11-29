@@ -3057,6 +3057,7 @@ GameObject:
   - component: {fileID: 2002734768}
   - component: {fileID: 2002734767}
   - component: {fileID: 2002734770}
+  - component: {fileID: 2002734771}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -3202,6 +3203,27 @@ MonoBehaviour:
   transitionScene: Restart
   failDelay: 1.2
   requestCooldown: 2
+  clientWaitTimeout: 8
+--- !u!114 &2002734771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002734760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d331f979d46e8e4a9fc90070c596d44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FishNet.Runtime::FishNet.Managing.Observing.ObserverManager
+  _updateHostVisibility: 1
+  _maximumTimedObserversDuration: 10
+  _defaultConditions:
+  - {fileID: 11400000, guid: 2033f54fd2794464bae08fa5a55c8996, type: 2}
+  _useLevelOfDetail: 0
+  _maximumLevelOfDetailInterval: 2
+  _levelOfDetailUpdateDuration: 1
+  _levelOfDetailDistances: []
 --- !u!1001 &2020961354
 PrefabInstance:
   m_ObjectHideFlags: 0

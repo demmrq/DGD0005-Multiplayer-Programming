@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using FishNet.Broadcast;
 using FishNet.Connection;
 using FishNet.Managing;
@@ -20,9 +21,13 @@ public class LevelRestarter : MonoBehaviour
     [SerializeField] private string transitionScene = "Restart";
     [SerializeField] private float failDelay = 1.2f;
     [SerializeField] private float requestCooldown = 2f;
+    [SerializeField] private float clientWaitTimeout = 8f;
 
     private NetworkManager manager;
     private bool restarting;
+    private bool waitingForClients;
+    private float waitingSince;
+    private UnityScene waitingScene;
     private string levelToReload = "";
     private float showFailedUntil = -1f;
     private float nextRequestTime;
@@ -86,7 +91,9 @@ public class LevelRestarter : MonoBehaviour
         {
             if (scene.name == transitionScene)
             {
-                LoadScene(levelToReload);
+                waitingScene = scene;
+                waitingForClients = true;
+                waitingSince = Time.unscaledTime;
                 return;
             }
             if (scene.name == levelToReload)
@@ -95,6 +102,34 @@ public class LevelRestarter : MonoBehaviour
                 return;
             }
         }
+    }
+
+    private void Update()
+    {
+        if (!waitingForClients)
+            return;
+        if (manager == null || !manager.ServerManager.Started)
+        {
+            waitingForClients = false;
+            restarting = false;
+            return;
+        }
+        bool timedOut = Time.unscaledTime - waitingSince >= clientWaitTimeout;
+        if (!timedOut && !AllClientsIn(waitingScene))
+            return;
+        waitingForClients = false;
+        LoadScene(levelToReload);
+    }
+
+    private bool AllClientsIn(UnityScene scene)
+    {
+        HashSet<NetworkConnection> present;
+        if (!manager.SceneManager.SceneConnections.TryGetValue(scene, out present))
+            return false;
+        foreach (NetworkConnection conn in manager.ServerManager.Clients.Values)
+            if (conn.IsActive && conn.IsAuthenticated && !present.Contains(conn))
+                return false;
+        return true;
     }
 
     private void LoadScene(string sceneName)
