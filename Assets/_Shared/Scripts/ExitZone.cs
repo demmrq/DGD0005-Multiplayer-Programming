@@ -9,6 +9,7 @@ public class ExitZone : NetworkBehaviour
     [SerializeField] private Vector2 offset = new Vector2(0f, 1f);
     [SerializeField] private int requiredPlayers = 2;
     [SerializeField] private string nextScene = "";
+    [SerializeField] private string fallbackScene = "MainMenu";
     [SerializeField] private float loadDelay = 2f;
     [SerializeField] private GameObject completeIndicator;
 
@@ -41,10 +42,11 @@ public class ExitZone : NetworkBehaviour
             return;
         if (completed.Value)
         {
-            if (!loadRequested && !string.IsNullOrEmpty(nextScene) && Time.time - completedTime >= loadDelay)
+            string target = !string.IsNullOrEmpty(nextScene) ? nextScene : fallbackScene;
+            if (!loadRequested && !string.IsNullOrEmpty(target) && Application.CanStreamedLevelBeLoaded(target) && Time.time - completedTime >= loadDelay)
             {
                 loadRequested = true;
-                SceneLoadData data = new SceneLoadData(nextScene);
+                SceneLoadData data = new SceneLoadData(target);
                 data.ReplaceScenes = ReplaceOption.All;
                 NetworkManager.SceneManager.LoadGlobalScenes(data);
             }
