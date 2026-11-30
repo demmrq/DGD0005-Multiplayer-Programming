@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using FishNet.Managing;
 using FishNet.Transporting.UTP;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Qos;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -21,6 +23,25 @@ public class RelayConnector : MonoBehaviour
     public string JoinCode { get; private set; } = "";
     public string Status { get; private set; } = "";
     public bool Busy { get; private set; }
+    public string Region { get; private set; } = "";
+
+    private static async Task<string> FindBestRegion()
+    {
+        try
+        {
+            IList<IQosResult> results = await QosService.Instance.GetSortedQosResultsAsync("relay", null);
+            if (results != null && results.Count > 0)
+            {
+                Debug.Log("Relay region " + results[0].Region + " " + results[0].AverageLatencyMs + " ms");
+                return results[0].Region;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Relay region lookup failed, using default: " + e.Message);
+        }
+        return null;
+    }
 
     private void Awake()
     {
@@ -35,12 +56,16 @@ public class RelayConnector : MonoBehaviour
         try
         {
             await EnsureSignedIn();
-            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxClients);
+            Status = "Finding closest server...";
+            string region = await FindBestRegion();
+            Status = "Creating game...";
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(maxClients, region);
             string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
             transport.SetRelayServerData(allocation.ToRelayServerData(connectionType));
             manager.ServerManager.StartConnection();
             manager.ClientManager.StartConnection();
             JoinCode = code;
+            Region = allocation.Region;
             Status = "Share this code with your friend";
         }
         catch (Exception e)

@@ -152,6 +152,17 @@ public static class MainMenuBuilder
         SceneManager.MoveGameObjectToScene(copy, menu);
         EditorSceneManager.CloseScene(level, true);
 
+        FishNet.Managing.Timing.TimeManager tm = copy.GetComponent<FishNet.Managing.Timing.TimeManager>();
+        if (tm == null)
+            tm = copy.AddComponent<FishNet.Managing.Timing.TimeManager>();
+        SerializedObject tso = new SerializedObject(tm);
+        SerializedProperty rate = tso.FindProperty("_tickRate");
+        if (rate != null)
+        {
+            rate.intValue = 60;
+            tso.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         foreach (MonoBehaviour mb in copy.GetComponents<MonoBehaviour>())
         {
             if (mb == null)

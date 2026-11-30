@@ -824,6 +824,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5149264073376516599, guid: 56f3a5eba30cc30428278d128888442e, type: 3}
+      propertyPath: nextScene
+      value: Level 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5149264073376516599, guid: 56f3a5eba30cc30428278d128888442e, type: 3}
       propertyPath: completeIndicator
       value: 
       objectReference: {fileID: 2132759993}
@@ -3598,9 +3602,9 @@ MonoBehaviour:
   panelPixels:
     serializedVersion: 2
     x: 28
-    y: 16
+    y: 0
     width: 136
-    height: 176
+    height: 194
   interiorColor: {r: 0.04, g: 0.05, b: 0.08, a: 1}
   openTime: 0.4
   walkSpeed: 3
