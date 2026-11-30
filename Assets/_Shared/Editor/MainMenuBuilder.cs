@@ -468,12 +468,12 @@ public static class MainMenuBuilder
         overlay.rectTransform.offsetMin = Vector2.zero;
         overlay.rectTransform.offsetMax = Vector2.zero;
         overlay.raycastTarget = true;
-        Image panel = Img("Panel", overlay.transform, panelSprite, Vector2.zero, new Vector2(640f, 480f), PanelTint, true);
-        Txt("Header", panel.transform, "MENU", new Vector2(0f, 170f), 560f, 6, Cyan, PixelText.Align.Center);
-        PixelText code = Txt("Code", panel.transform, "", new Vector2(0f, 100f), 600f, 4, Orange, PixelText.Align.Center);
-        MenuButton resume = Btn("Resume", panel.transform, "RESUME", new Vector2(0f, 15f), new Vector2(480f, 88f), 4);
-        MenuButton lobby = Btn("Lobby", panel.transform, "BACK TO LOBBY", new Vector2(0f, -95f), new Vector2(480f, 88f), 4);
-        PixelText info = Txt("Info", panel.transform, "", new Vector2(0f, -185f), 600f, 2, Dim, PixelText.Align.Center);
+        Image panel = Img("Panel", overlay.transform, panelSprite, Vector2.zero, new Vector2(700f, 820f), PanelTint, true);
+        Txt("Header", panel.transform, "MENU", Vector2.zero, 560f, 6, Cyan, PixelText.Align.Center);
+        PixelText code = Txt("Code", panel.transform, "", Vector2.zero, 600f, 4, Orange, PixelText.Align.Center);
+        MenuButton resume = Btn("Resume", panel.transform, "RESUME", Vector2.zero, new Vector2(480f, 88f), 4);
+        MenuButton lobby = Btn("Lobby", panel.transform, "BACK TO LOBBY", Vector2.zero, new Vector2(480f, 88f), 4);
+        PixelText info = Txt("Info", panel.transform, "", Vector2.zero, 600f, 2, Dim, PixelText.Align.Center);
         overlay.gameObject.SetActive(false);
 
         InGameMenu menu = nm.GetComponent<InGameMenu>();
@@ -486,6 +486,79 @@ public static class MainMenuBuilder
         Set(so, "resumeButton", resume);
         Set(so, "lobbyButton", lobby);
         so.ApplyModifiedPropertiesWithoutUndo();
+        AddSettingsAndLayout(panel.rectTransform, menu);
         canvas.gameObject.SetActive(false);
+    }
+
+    [MenuItem("Tools/DUO-BOT/Upgrade In-Game Menu")]
+    public static void UpgradeInGameMenu()
+    {
+        font = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir + "PixelFont.png");
+        buttonSprite = Load("ButtonFrame");
+        panelSprite = Load("PanelFrame");
+        solidSprite = Load("SolidBox");
+        Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        InGameMenu menu = Object.FindFirstObjectByType<InGameMenu>(FindObjectsInactive.Include);
+        if (menu == null)
+        {
+            Debug.LogWarning("InGameMenu not found in " + ScenePath);
+            return;
+        }
+        SerializedObject so = new SerializedObject(menu);
+        GameObject overlay = so.FindProperty("overlay").objectReferenceValue as GameObject;
+        Transform panel = overlay != null ? overlay.transform.Find("Panel") : null;
+        if (panel == null)
+        {
+            Debug.LogWarning("In-game menu panel not found");
+            return;
+        }
+        AddSettingsAndLayout((RectTransform)panel, menu);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    private static void AddSettingsAndLayout(RectTransform panel, InGameMenu menu)
+    {
+        panel.sizeDelta = new Vector2(700f, 820f);
+        Place(panel, "Header", 330f);
+        Place(panel, "Code", 262f);
+        Place(panel, "Resume", 170f);
+        Place(panel, "Lobby", 70f);
+        Place(panel, "Info", -330f);
+
+        SerializedObject so = new SerializedObject(menu);
+        if (panel.Find("MainMenu") == null)
+        {
+            MenuButton mainMenu = Btn("MainMenu", panel, "MAIN MENU", new Vector2(0f, -30f), new Vector2(480f, 88f), 4);
+            Set(so, "mainMenuButton", mainMenu);
+        }
+        if (panel.Find("MusicRow") == null)
+            AddVolumeRow(panel, so, "MusicRow", "MUSIC", -140f, "musicDownButton", "musicUpButton", "musicValueText");
+        if (panel.Find("SfxRow") == null)
+            AddVolumeRow(panel, so, "SfxRow", "SOUND", -235f, "sfxDownButton", "sfxUpButton", "sfxValueText");
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void Place(Transform panel, string child, float y)
+    {
+        Transform t = panel.Find(child);
+        if (t != null)
+            ((RectTransform)t).anchoredPosition = new Vector2(0f, y);
+    }
+
+    private static void AddVolumeRow(Transform panel, SerializedObject so, string rowName, string label, float y, string downField, string upField, string valueField)
+    {
+        RectTransform row = Node(rowName, panel, new Vector2(0f, y), new Vector2(600f, 80f));
+        Txt("Label", row, label, new Vector2(-185f, 0f), 220f, 4, TextColor, PixelText.Align.Left);
+        MenuButton down = Btn("Down", row, "-", new Vector2(40f, 0f), new Vector2(80f, 72f), 4);
+        PixelText value = Txt("Value", row, "80%", new Vector2(155f, 0f), 130f, 4, Orange, PixelText.Align.Center);
+        MenuButton up = Btn("Up", row, "+", new Vector2(270f, 0f), new Vector2(80f, 72f), 4);
+        down.transform.Find("Arrow").gameObject.SetActive(false);
+        up.transform.Find("Arrow").gameObject.SetActive(false);
+        down.Configure(down.Label, null);
+        up.Configure(up.Label, null);
+        Set(so, downField, down);
+        Set(so, upField, up);
+        Set(so, valueField, value);
     }
 }

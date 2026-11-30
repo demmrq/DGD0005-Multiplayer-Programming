@@ -17,10 +17,19 @@ public class InGameMenu : MonoBehaviour
     [SerializeField] private PixelText infoText;
     [SerializeField] private MenuButton resumeButton;
     [SerializeField] private MenuButton lobbyButton;
+    [SerializeField] private MenuButton mainMenuButton;
+    [SerializeField] private MenuButton musicDownButton;
+    [SerializeField] private MenuButton musicUpButton;
+    [SerializeField] private MenuButton sfxDownButton;
+    [SerializeField] private MenuButton sfxUpButton;
+    [SerializeField] private PixelText musicValueText;
+    [SerializeField] private PixelText sfxValueText;
+    [SerializeField] private float volumeStep = 0.1f;
 
     private NetworkManager manager;
     private RelayConnector relay;
     private bool open;
+    private bool leaving;
 
     private void Start()
     {
@@ -32,6 +41,16 @@ public class InGameMenu : MonoBehaviour
             resumeButton.onClick.AddListener(() => open = false);
         if (lobbyButton != null)
             lobbyButton.onClick.AddListener(BackToLobby);
+        if (mainMenuButton != null)
+            mainMenuButton.onClick.AddListener(LeaveToMainMenu);
+        if (musicDownButton != null)
+            musicDownButton.onClick.AddListener(() => GameAudio.MusicVolume = Step(GameAudio.MusicVolume, -volumeStep));
+        if (musicUpButton != null)
+            musicUpButton.onClick.AddListener(() => GameAudio.MusicVolume = Step(GameAudio.MusicVolume, volumeStep));
+        if (sfxDownButton != null)
+            sfxDownButton.onClick.AddListener(() => GameAudio.SfxVolume = Step(GameAudio.SfxVolume, -volumeStep));
+        if (sfxUpButton != null)
+            sfxUpButton.onClick.AddListener(() => GameAudio.SfxVolume = Step(GameAudio.SfxVolume, volumeStep));
         if (overlay != null)
             overlay.SetActive(false);
     }
@@ -53,8 +72,9 @@ public class InGameMenu : MonoBehaviour
             return;
         open = false;
         bool wasHost = manager != null && manager.ServerManager.Started;
-        if (!wasHost)
+        if (!wasHost && !leaving)
             MainMenuController.PendingMessage = "DISCONNECTED FROM HOST";
+        leaving = false;
         if (Application.CanStreamedLevelBeLoaded(menuScene))
             UnitySceneManager.LoadScene(menuScene);
     }
@@ -77,6 +97,29 @@ public class InGameMenu : MonoBehaviour
         else
         {
             manager.ClientManager.StopConnection();
+        }
+    }
+
+    private static float Step(float value, float delta)
+    {
+        return Mathf.Clamp01(Mathf.Round((value + delta) * 10f) / 10f);
+    }
+
+    private void LeaveToMainMenu()
+    {
+        open = false;
+        if (manager == null)
+            return;
+        leaving = true;
+        bool wasHost = manager.ServerManager.Started;
+        if (relay != null)
+            relay.Stop();
+        else
+        {
+            if (manager.ClientManager.Started)
+                manager.ClientManager.StopConnection();
+            if (wasHost)
+                manager.ServerManager.StopConnection(true);
         }
     }
 
@@ -118,5 +161,9 @@ public class InGameMenu : MonoBehaviour
             infoText.Text = isHost ? "LOBBY TAKES BOTH PLAYERS BACK" : "LEAVING ENDS YOUR SESSION";
         if (lobbyButton != null && lobbyButton.Label != null)
             lobbyButton.Label.Text = isHost ? "BACK TO LOBBY" : "LEAVE GAME";
+        if (musicValueText != null)
+            musicValueText.Text = Mathf.RoundToInt(GameAudio.MusicVolume * 100f) + "%";
+        if (sfxValueText != null)
+            sfxValueText.Text = Mathf.RoundToInt(GameAudio.SfxVolume * 100f) + "%";
     }
 }
