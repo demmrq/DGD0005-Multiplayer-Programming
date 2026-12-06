@@ -97,11 +97,11 @@ public class ServerBootstrap : MonoBehaviour
 
         int players = PlayerCount();
         bool inMenu = UnitySceneManager.GetActiveScene().name == MenuScene;
+        if (Time.unscaledTime >= nextBroadcast)
+            BroadcastLobby();
         if (inMenu)
         {
             emptySince = -1f;
-            if (Time.unscaledTime >= nextBroadcast)
-                BroadcastLobby();
             if (players == 0)
             {
                 playersSince = -1f;
