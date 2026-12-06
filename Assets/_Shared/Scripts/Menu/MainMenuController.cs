@@ -278,7 +278,7 @@ public class MainMenuController : MonoBehaviour
             {
                 Show(mainPanel);
                 if (!isHost)
-                    ShowMessage("DISCONNECTED");
+                    ShowMessage(dedicatedServer ? "DISCONNECTED FROM SERVER" : "DISCONNECTED FROM HOST");
             }
             selectedLevel = -1;
             dedicatedServer = false;
