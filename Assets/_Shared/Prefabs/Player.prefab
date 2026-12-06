@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 876268744067359751}
   - component: {fileID: 1793234781279992718}
   - component: {fileID: 2050138879423862887}
+  - component: {fileID: 2103051344268553228}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -259,6 +260,32 @@ MonoBehaviour:
   slotSprites:
   - {fileID: 21300000, guid: 3989050caf6278c4aa0dce298e9cc0dd, type: 3}
   - {fileID: 21300000, guid: 919156829fc815040a0ce41967d1eef6, type: 3}
+--- !u!114 &2103051344268553228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5542489154752972694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef9afb631da88845918ae22d90a6675, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementValidator
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8706744762456938368}
+  _networkObjectCache: {fileID: 0}
+  maxHorizontalSpeed: 9
+  maxRiseSpeed: 16
+  maxFallSpeed: 60
+  tolerance: 1.5
+  window: 0.25
+  judgeDelay: 0.3
+  respawnGrace: 1
+  respawnRadius: 2.5
+  snapInterval: 0.5
+  testCheatDistance: 8
+  messageDuration: 3
 --- !u!1 &7955172777781061879
 GameObject:
   m_ObjectHideFlags: 0

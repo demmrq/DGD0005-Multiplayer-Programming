@@ -21,6 +21,7 @@ public class PlayerController : NetworkBehaviour
     private float lastGroundedTime = -1f;
     private float lastJumpPressedTime = -1f;
     private Vector2 checkpoint;
+    private MovementValidator validator;
 
     public static PlayerController Local { get; private set; }
     public bool IsGrounded { get; private set; }
@@ -29,6 +30,7 @@ public class PlayerController : NetworkBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         box = GetComponent<BoxCollider2D>();
+        validator = GetComponent<MovementValidator>();
         body.bodyType = RigidbodyType2D.Kinematic;
         body.gravityScale = gravityScale;
         body.freezeRotation = true;
@@ -168,5 +170,7 @@ public class PlayerController : NetworkBehaviour
         body.linearVelocity = Vector2.zero;
         body.position = checkpoint;
         transform.position = checkpoint;
+        if (validator != null)
+            validator.OwnerRespawned(checkpoint);
     }
 }

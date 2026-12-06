@@ -61,6 +61,9 @@ public class ExitZone : NetworkBehaviour
             PlayerController p = hits[i].GetComponentInParent<PlayerController>();
             if (p == null || System.Array.IndexOf(seen, p) >= 0)
                 continue;
+            MovementValidator validator = p.GetComponent<MovementValidator>();
+            if (validator != null && !validator.Trusted)
+                continue;
             seen[inside] = p;
             inside++;
         }
