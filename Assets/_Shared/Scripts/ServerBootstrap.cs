@@ -23,6 +23,7 @@ public class ServerBootstrap : MonoBehaviour
     private float emptySince = -1f;
     private float nextBroadcast;
     private bool loadRequested;
+    private string joinAddress;
 
     public static bool IsDedicated
     {
@@ -39,11 +40,14 @@ public class ServerBootstrap : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
-        if (!IsDedicated)
+        string join = ArgValue("-connect");
+        if (!IsDedicated && string.IsNullOrEmpty(join))
             return;
         GameObject go = new GameObject("ServerBootstrap");
         DontDestroyOnLoad(go);
-        go.AddComponent<ServerBootstrap>();
+        ServerBootstrap boot = go.AddComponent<ServerBootstrap>();
+        if (!IsDedicated)
+            boot.joinAddress = join;
     }
 
     private static bool HasArg(string name)
@@ -65,7 +69,12 @@ public class ServerBootstrap : MonoBehaviour
 
     private void Awake()
     {
-        Application.targetFrameRate = 60;
+        if (IsDedicated)
+        {
+            Application.targetFrameRate = 60;
+            AudioListener.pause = true;
+            AudioListener.volume = 0f;
+        }
         ushort parsed;
         if (ushort.TryParse(ArgValue("-port"), out parsed))
             port = parsed;
@@ -73,6 +82,11 @@ public class ServerBootstrap : MonoBehaviour
 
     private void Update()
     {
+        if (!string.IsNullOrEmpty(joinAddress))
+        {
+            TryJoin();
+            return;
+        }
         if (!started)
         {
             TryStart();
@@ -120,6 +134,18 @@ public class ServerBootstrap : MonoBehaviour
             Debug.Log("[Server] All players left, back to the lobby");
             Load(MenuScene);
         }
+    }
+
+    private void TryJoin()
+    {
+        NetworkManager nm = InstanceFinder.NetworkManager;
+        RelayConnector relay = nm != null ? nm.GetComponent<RelayConnector>() : null;
+        if (relay == null)
+            return;
+        Debug.Log("Auto joining " + joinAddress);
+        relay.JoinLocal(joinAddress);
+        joinAddress = null;
+        enabled = false;
     }
 
     private void TryStart()

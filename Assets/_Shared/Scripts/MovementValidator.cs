@@ -120,7 +120,7 @@ public class MovementValidator : NetworkBehaviour
     {
         suspectSince = -1f;
         correcting = true;
-        string text = "CHEAT REFUSED: PLAYER " + OwnerId + " MOVED " + distance.ToString("0.0") + " UNITS IN " + seconds.ToString("0.00") + " S";
+        string text = "CHEAT REFUSED: PLAYER " + OwnerId + " MOVED " + distance.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " UNITS IN " + seconds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " S";
         Debug.Log("[Server] " + text + ", sent back to " + anchor);
         SendSnap();
         ShowRefused(text);
