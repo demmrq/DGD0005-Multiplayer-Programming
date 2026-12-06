@@ -353,7 +353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PixelText
   atlas: {fileID: 2800000, guid: ba91564fbadd08747864cb5ecdbe6166, type: 3}
-  text: JOIN BY IP ADDRESS
+  text: JOIN BY IP AND PORT
   color: {r: 0.45, g: 0.52, b: 0.62, a: 1}
   pixelSize: 3
   alignment: 1
@@ -9633,9 +9633,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PixelInputBox
   display: {fileID: 1943772928}
-  placeholder: 127.0.0.1
-  allowed: 0123456789.
-  maxLength: 15
+  placeholder: 127.0.0.1:7770
+  allowed: '0123456789.:'
+  maxLength: 21
   frameIdle: {r: 0.42, g: 0.5, b: 0.62, a: 1}
   frameFocused: {r: 0.22, g: 0.84, b: 0.91, a: 1}
   textColor: {r: 1, g: 1, b: 1, a: 1}

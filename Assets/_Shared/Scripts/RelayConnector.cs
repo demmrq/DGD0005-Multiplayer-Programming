@@ -115,9 +115,24 @@ public class RelayConnector : MonoBehaviour
     public void JoinLocal(string address)
     {
         address = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
-        if (!BeginOperation("Joining " + address))
+        ushort port = localPort;
+        int colon = address.LastIndexOf(':');
+        if (colon >= 0)
+        {
+            ushort parsed;
+            if (!ushort.TryParse(address.Substring(colon + 1), out parsed) || parsed == 0)
+            {
+                Status = "Invalid port";
+                return;
+            }
+            port = parsed;
+            address = address.Substring(0, colon);
+            if (address.Length == 0)
+                address = "127.0.0.1";
+        }
+        if (!BeginOperation("Joining " + address + ":" + port))
             return;
-        transport.SetConnectionData(address, localPort);
+        transport.SetConnectionData(address, port);
         manager.ClientManager.StartConnection();
         JoinCode = "";
         Busy = false;

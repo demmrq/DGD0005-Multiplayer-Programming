@@ -62,6 +62,7 @@ public class MainMenuController : MonoBehaviour
     private string message = "";
     private bool registered;
     private bool wasConnected;
+    private bool dedicatedServer;
 
     private void Awake()
     {
@@ -232,6 +233,7 @@ public class MainMenuController : MonoBehaviour
         if (manager != null && manager.ServerManager.Started)
             return;
         selectedLevel = msg.Level;
+        dedicatedServer = msg.Dedicated;
     }
 
     private void StartLevel()
@@ -279,6 +281,7 @@ public class MainMenuController : MonoBehaviour
                     ShowMessage("DISCONNECTED");
             }
             selectedLevel = -1;
+            dedicatedServer = false;
         }
         wasConnected = connected;
 
@@ -311,9 +314,10 @@ public class MainMenuController : MonoBehaviour
             BroadcastSelection();
 
         string code = relay != null ? relay.JoinCode : "";
-        roleText.Text = isHost ? "YOU ARE THE HOST" : "CONNECTED TO HOST";
-        codeLabel.Text = string.IsNullOrEmpty(code) ? "LOCAL GAME" : "JOIN CODE";
-        codeText.Text = string.IsNullOrEmpty(code) ? "LAN" : code;
+        bool dedicated = dedicatedServer && !isHost;
+        roleText.Text = isHost ? "YOU ARE THE HOST" : dedicated ? "CONNECTED TO SERVER" : "CONNECTED TO HOST";
+        codeLabel.Text = dedicated ? "DEDICATED SERVER" : string.IsNullOrEmpty(code) ? "LOCAL GAME" : "JOIN CODE";
+        codeText.Text = dedicated ? "ONLINE" : string.IsNullOrEmpty(code) ? "LAN" : code;
         copyButton.gameObject.SetActive(isHost && !string.IsNullOrEmpty(code));
 
         int count = PlayerCount();
@@ -333,9 +337,9 @@ public class MainMenuController : MonoBehaviour
         startButton.gameObject.SetActive(isHost);
         startButton.Interactable = validSelection;
         waitingText.gameObject.SetActive(!isHost);
-        waitingText.Text = "WAITING FOR HOST" + Dots();
+        waitingText.Text = (dedicated ? "SERVER STARTING" : "WAITING FOR HOST") + Dots();
         if (validSelection)
-            selectionText.Text = (isHost ? "SELECTED\n" : "HOST PICKED\n") + "LEVEL " + (selectedLevel + 1);
+            selectionText.Text = (isHost ? "SELECTED\n" : dedicated ? "SERVER PICKED\n" : "HOST PICKED\n") + "LEVEL " + (selectedLevel + 1);
         else
             selectionText.Text = isHost ? "PICK A LEVEL" : "HOST IS CHOOSING";
     }

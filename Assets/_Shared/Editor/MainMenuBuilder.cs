@@ -357,8 +357,8 @@ public static class MainMenuBuilder
         Image localPanel = Img("LocalPanel", c, panelSprite, panelPos, panelSize, PanelTint, true);
         Txt("Header", localPanel.transform, "LOCAL NETWORK", new Vector2(0f, 235f), 520f, 5, Cyan, PixelText.Align.Center);
         MenuButton hostLocal = Btn("HostLocal", localPanel.transform, "HOST LOCAL", new Vector2(0f, 140f), new Vector2(460f, 88f), 4);
-        Txt("JoinLabel", localPanel.transform, "JOIN BY IP ADDRESS", new Vector2(0f, 55f), 460f, 3, Dim, PixelText.Align.Center);
-        PixelInputBox addressInput = Input("AddressInput", localPanel.transform, new Vector2(0f, -5f), new Vector2(460f, 84f), "127.0.0.1", "0123456789.", 15);
+        Txt("JoinLabel", localPanel.transform, "JOIN BY IP AND PORT", new Vector2(0f, 55f), 460f, 3, Dim, PixelText.Align.Center);
+        PixelInputBox addressInput = Input("AddressInput", localPanel.transform, new Vector2(0f, -5f), new Vector2(460f, 84f), "127.0.0.1:7770", "0123456789.:", 21);
         MenuButton joinLocal = Btn("Join", localPanel.transform, "JOIN", new Vector2(0f, -105f), new Vector2(460f, 84f), 4);
         MenuButton localBack = Btn("Back", localPanel.transform, "BACK", new Vector2(0f, -215f), new Vector2(300f, 70f), 3);
 
