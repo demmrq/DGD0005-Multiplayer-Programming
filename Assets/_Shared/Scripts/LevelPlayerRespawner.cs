@@ -28,6 +28,7 @@ public class LevelPlayerRespawner : MonoBehaviour
             return;
         manager.SceneManager.OnLoadStart += OnLoadStart;
         manager.SceneManager.OnLoadEnd += OnLoadEnd;
+        manager.SceneManager.OnClientLoadedStartScenes += OnClientLoadedStartScenes;
     }
 
     private void OnDestroy()
@@ -36,6 +37,38 @@ public class LevelPlayerRespawner : MonoBehaviour
             return;
         manager.SceneManager.OnLoadStart -= OnLoadStart;
         manager.SceneManager.OnLoadEnd -= OnLoadEnd;
+        manager.SceneManager.OnClientLoadedStartScenes -= OnClientLoadedStartScenes;
+    }
+
+    private void OnClientLoadedStartScenes(NetworkConnection conn, bool asServer)
+    {
+        if (!asServer || playerPrefab == null || manager == null || !manager.IsServerStarted)
+            return;
+        if (conn == null || !conn.IsActive || HasPlayer(conn))
+            return;
+        if (!levelScene.IsValid() || !levelScene.isLoaded || FindSpawnPoints(levelScene) == null)
+        {
+            if (!FindLoadedLevel())
+                return;
+        }
+        SpawnPlayer(conn);
+    }
+
+    private bool FindLoadedLevel()
+    {
+        for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+        {
+            UnityScene scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+            LevelSpawnPoints found = FindSpawnPoints(scene);
+            if (found == null)
+                continue;
+            levelScene = scene;
+            points = found.Points;
+            if (spawner != null)
+                spawner.Spawns = points;
+            return true;
+        }
+        return false;
     }
 
     private void OnLoadStart(SceneLoadStartEventArgs args)
