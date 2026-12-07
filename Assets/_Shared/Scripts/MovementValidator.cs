@@ -14,6 +14,7 @@ public class MovementValidator : NetworkBehaviour
     [SerializeField] private float judgeDelay = 0.3f;
     [SerializeField] private float respawnGrace = 1f;
     [SerializeField] private float spawnGrace = 2f;
+    [SerializeField] private float correctionGrace = 0.75f;
     [SerializeField] private float respawnRadius = 2.5f;
     [SerializeField] private float snapInterval = 0.5f;
     [SerializeField] private float testCheatDistance = 8f;
@@ -83,6 +84,7 @@ public class MovementValidator : NetworkBehaviour
             if (Vector2.Distance(pos, anchor) <= tolerance)
             {
                 correcting = false;
+                graceUntil = now + correctionGrace;
                 ResetAnchor();
             }
             else if (now >= nextSnap)
@@ -131,7 +133,6 @@ public class MovementValidator : NetworkBehaviour
     private void SendSnap()
     {
         nextSnap = Time.unscaledTime + snapInterval;
-        transform.position = new Vector3(anchor.x, anchor.y, transform.position.z);
         SnapBack(Owner, anchor);
     }
 
