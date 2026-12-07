@@ -1,4 +1,6 @@
+using FishNet.Component.Transforming;
 using FishNet.Connection;
+using FishNet.Managing.Timing;
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +13,7 @@ public class MovementValidator : NetworkBehaviour
     [SerializeField] private float maxFallSpeed = 60f;
     [SerializeField] private float tolerance = 1.5f;
     [SerializeField] private float window = 0.25f;
-    [SerializeField] private float judgeDelay = 0.3f;
+    [SerializeField] private float maxPacketGap = 0.25f;
     [SerializeField] private float respawnGrace = 1f;
     [SerializeField] private float spawnGrace = 2f;
     [SerializeField] private float correctionGrace = 0.75f;
@@ -25,8 +27,12 @@ public class MovementValidator : NetworkBehaviour
     private static float messageUntil;
 
     private Rigidbody2D body;
+    private NetworkTransform netTransform;
     private Vector2 anchor;
-    private float anchorTime;
+    private Vector2 refPosition;
+    private float refElapsed;
+    private NetworkBehaviour refParent;
+    private bool hasRef;
     private Vector2 spawnPosition;
     private float suspectSince = -1f;
     private float graceUntil;
@@ -48,21 +54,26 @@ public class MovementValidator : NetworkBehaviour
         base.OnStartServer();
         spawnPosition = transform.position;
         graceUntil = Time.unscaledTime + spawnGrace;
-        ResetAnchor();
+        anchor = transform.position;
+        hasRef = false;
+        netTransform = GetComponent<NetworkTransform>();
+        if (netTransform != null)
+            netTransform.OnDataReceived += OnClientData;
     }
 
-    private void ResetAnchor()
+    public override void OnStopServer()
     {
-        anchor = transform.position;
-        anchorTime = Time.unscaledTime;
+        base.OnStopServer();
+        if (netTransform != null)
+            netTransform.OnDataReceived -= OnClientData;
     }
 
     private void Update()
     {
         if (IsOwner)
             OwnerUpdate();
-        if (Validated)
-            ServerCheck();
+        if (Validated && correcting)
+            CorrectionCheck();
     }
 
     private void OwnerUpdate()
@@ -77,49 +88,67 @@ public class MovementValidator : NetworkBehaviour
         Debug.Log("Test cheat: teleported " + testCheatDistance + " units");
     }
 
-    private void ServerCheck()
+    private void CorrectionCheck()
     {
-        float now = Time.unscaledTime;
-        Vector2 pos = transform.position;
-        if (correcting)
+        if (Vector2.Distance(transform.position, anchor) <= tolerance)
         {
-            if (Vector2.Distance(pos, anchor) <= tolerance)
-            {
-                correcting = false;
-                graceUntil = now + correctionGrace;
-                ResetAnchor();
-            }
-            else if (now >= nextSnap)
-            {
-                SendSnap();
-            }
+            correcting = false;
+            hasRef = false;
+            graceUntil = Time.unscaledTime + correctionGrace;
+        }
+        else if (Time.unscaledTime >= nextSnap)
+        {
+            SendSnap();
+        }
+    }
+
+    private void OnClientData(NetworkTransform.TransformData prev, NetworkTransform.TransformData next)
+    {
+        if (!Validated || correcting || next == null)
+            return;
+        if (Time.unscaledTime < graceUntil || next.Tick == TimeManager.UNSET_TICK)
+        {
+            SetReference(next);
             return;
         }
-        if (now < graceUntil)
+        if (!hasRef || prev == null || prev.IsDefault || next.ParentBehaviour != refParent || prev.ParentBehaviour != refParent)
         {
-            ResetAnchor();
+            SetReference(next);
             return;
         }
-        float elapsed = now - anchorTime;
-        Vector2 delta = pos - anchor;
+        float tickDelta = (float)TimeManager.TickDelta;
+        float step = next.Tick > prev.Tick ? (next.Tick - prev.Tick) * tickDelta : tickDelta;
+        refElapsed += Mathf.Min(step, maxPacketGap);
+        float elapsed = refElapsed;
+        Vector2 delta = (Vector2)next.Position - refPosition;
         bool ok = Mathf.Abs(delta.x) <= maxHorizontalSpeed * elapsed + tolerance
             && delta.y <= maxRiseSpeed * elapsed + tolerance
             && -delta.y <= maxFallSpeed * elapsed + tolerance;
         if (ok)
         {
             suspectSince = -1f;
+            anchor = ToWorld(next);
             if (elapsed >= window)
-                ResetAnchor();
+                SetReference(next);
             return;
         }
-        if (suspectSince < 0f)
-        {
-            suspectSince = now;
-            return;
-        }
-        if (now - suspectSince < judgeDelay)
-            return;
         Refuse(delta.magnitude, elapsed);
+    }
+
+    private void SetReference(NetworkTransform.TransformData data)
+    {
+        refPosition = data.Position;
+        refElapsed = 0f;
+        refParent = data.ParentBehaviour;
+        hasRef = data.Tick != TimeManager.UNSET_TICK;
+        anchor = ToWorld(data);
+    }
+
+    private static Vector2 ToWorld(NetworkTransform.TransformData data)
+    {
+        if (data.ParentBehaviour != null)
+            return data.ParentBehaviour.transform.TransformPoint(data.Position);
+        return data.Position;
     }
 
     private void Refuse(float distance, float seconds)
@@ -173,6 +202,7 @@ public class MovementValidator : NetworkBehaviour
         }
         suspectSince = -1f;
         correcting = false;
+        hasRef = false;
         graceUntil = Time.unscaledTime + respawnGrace;
     }
 
