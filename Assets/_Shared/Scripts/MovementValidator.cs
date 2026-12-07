@@ -44,6 +44,13 @@ public class MovementValidator : NetworkBehaviour
 
     private bool Validated => IsServerInitialized && Owner.IsValid && !Owner.IsLocalClient;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        message = "";
+        messageUntil = 0f;
+    }
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
