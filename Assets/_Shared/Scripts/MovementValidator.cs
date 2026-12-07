@@ -15,6 +15,7 @@ public class MovementValidator : NetworkBehaviour
     [SerializeField] private float respawnGrace = 1f;
     [SerializeField] private float spawnGrace = 2f;
     [SerializeField] private float correctionGrace = 0.75f;
+    [SerializeField] private float reportCooldown = 2f;
     [SerializeField] private float respawnRadius = 2.5f;
     [SerializeField] private float snapInterval = 0.5f;
     [SerializeField] private float testCheatDistance = 8f;
@@ -31,6 +32,7 @@ public class MovementValidator : NetworkBehaviour
     private float graceUntil;
     private bool correcting;
     private float nextSnap;
+    private float nextReport;
 
     public bool Trusted => suspectSince < 0f && !correcting;
 
@@ -124,9 +126,13 @@ public class MovementValidator : NetworkBehaviour
     {
         suspectSince = -1f;
         correcting = true;
-        string text = "CHEAT REFUSED: PLAYER " + OwnerId + " MOVED " + distance.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " UNITS IN " + seconds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " S";
-        Debug.Log("[Server] " + text + ", sent back to " + anchor);
         SendSnap();
+        if (Time.unscaledTime < nextReport)
+            return;
+        nextReport = Time.unscaledTime + reportCooldown;
+        System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+        string text = "CHEAT REFUSED: " + gameObject.name.ToUpperInvariant() + " TELEPORTED " + distance.ToString("0.0", inv) + " UNITS IN " + seconds.ToString("0.00", inv) + " S";
+        Debug.Log("[Server] " + text + ", sent back to " + anchor);
         ShowRefused(text);
     }
 
