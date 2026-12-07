@@ -13,6 +13,7 @@ public class MovementValidator : NetworkBehaviour
     [SerializeField] private float window = 0.25f;
     [SerializeField] private float judgeDelay = 0.3f;
     [SerializeField] private float respawnGrace = 1f;
+    [SerializeField] private float spawnGrace = 2f;
     [SerializeField] private float respawnRadius = 2.5f;
     [SerializeField] private float snapInterval = 0.5f;
     [SerializeField] private float testCheatDistance = 8f;
@@ -43,6 +44,7 @@ public class MovementValidator : NetworkBehaviour
     {
         base.OnStartServer();
         spawnPosition = transform.position;
+        graceUntil = Time.unscaledTime + spawnGrace;
         ResetAnchor();
     }
 
