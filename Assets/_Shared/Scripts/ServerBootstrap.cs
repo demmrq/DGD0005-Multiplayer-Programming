@@ -24,6 +24,8 @@ public class ServerBootstrap : MonoBehaviour
     private float nextBroadcast;
     private bool loadRequested;
     private string joinAddress;
+    private int parentPid;
+    private float nextParentCheck;
 
     public static bool IsDedicated
     {
@@ -78,6 +80,9 @@ public class ServerBootstrap : MonoBehaviour
         ushort parsed;
         if (ushort.TryParse(ArgValue("-port"), out parsed))
             port = parsed;
+        int pid;
+        if (int.TryParse(ArgValue("-parentpid"), out pid))
+            parentPid = pid;
     }
 
     private void Update()
@@ -92,16 +97,27 @@ public class ServerBootstrap : MonoBehaviour
             TryStart();
             return;
         }
+        if (parentPid > 0 && Time.unscaledTime >= nextParentCheck)
+        {
+            nextParentCheck = Time.unscaledTime + 1f;
+            if (!ParentAlive())
+            {
+                Debug.Log("[Server] Console closed, shutting down");
+                manager.ServerManager.StopConnection(true);
+                Application.Quit();
+                return;
+            }
+        }
         if (!manager.ServerManager.Started)
             return;
 
         int players = PlayerCount();
         bool inMenu = UnitySceneManager.GetActiveScene().name == MenuScene;
+        if (Time.unscaledTime >= nextBroadcast)
+            BroadcastLobby();
         if (inMenu)
         {
             emptySince = -1f;
-            if (Time.unscaledTime >= nextBroadcast)
-                BroadcastLobby();
             if (players == 0)
             {
                 playersSince = -1f;
@@ -133,6 +149,18 @@ public class ServerBootstrap : MonoBehaviour
             emptySince = -1f;
             Debug.Log("[Server] All players left, back to the lobby");
             Load(MenuScene);
+        }
+    }
+
+    private bool ParentAlive()
+    {
+        try
+        {
+            return !System.Diagnostics.Process.GetProcessById(parentPid).HasExited;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

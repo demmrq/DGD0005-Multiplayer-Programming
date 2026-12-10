@@ -62,7 +62,6 @@ public class MainMenuController : MonoBehaviour
     private string message = "";
     private bool registered;
     private bool wasConnected;
-    private bool dedicatedServer;
 
     private void Awake()
     {
@@ -233,7 +232,6 @@ public class MainMenuController : MonoBehaviour
         if (manager != null && manager.ServerManager.Started)
             return;
         selectedLevel = msg.Level;
-        dedicatedServer = msg.Dedicated;
     }
 
     private void StartLevel()
@@ -278,10 +276,10 @@ public class MainMenuController : MonoBehaviour
             {
                 Show(mainPanel);
                 if (!isHost)
-                    ShowMessage("DISCONNECTED");
+                    ShowMessage(LobbySelection.ServerIsDedicated ? "DISCONNECTED FROM SERVER" : "DISCONNECTED FROM HOST");
             }
             selectedLevel = -1;
-            dedicatedServer = false;
+            LobbySelection.ServerIsDedicated = false;
         }
         wasConnected = connected;
 
@@ -314,7 +312,7 @@ public class MainMenuController : MonoBehaviour
             BroadcastSelection();
 
         string code = relay != null ? relay.JoinCode : "";
-        bool dedicated = dedicatedServer && !isHost;
+        bool dedicated = LobbySelection.ServerIsDedicated && !isHost;
         roleText.Text = isHost ? "YOU ARE THE HOST" : dedicated ? "CONNECTED TO SERVER" : "CONNECTED TO HOST";
         codeLabel.Text = dedicated ? "DEDICATED SERVER" : string.IsNullOrEmpty(code) ? "LOCAL GAME" : "JOIN CODE";
         codeText.Text = dedicated ? "ONLINE" : string.IsNullOrEmpty(code) ? "LAN" : code;

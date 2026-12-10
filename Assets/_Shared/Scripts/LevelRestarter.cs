@@ -35,6 +35,13 @@ public class LevelRestarter : MonoBehaviour
     public static LevelRestarter Instance { get; private set; }
     public static bool Frozen { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Frozen = false;
+        Instance = null;
+    }
+
     private void Start()
     {
         manager = GetComponent<NetworkManager>();
