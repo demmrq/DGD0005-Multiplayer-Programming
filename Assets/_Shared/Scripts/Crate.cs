@@ -45,6 +45,20 @@ public class Crate : NetworkBehaviour
     {
         base.OnStartServer();
         RefreshBody();
+        ServerManager.Objects.OnPreDestroyClientObjects += OnClientLeaving;
+    }
+
+    public override void OnStopServer()
+    {
+        base.OnStopServer();
+        if (ServerManager != null && ServerManager.Objects != null)
+            ServerManager.Objects.OnPreDestroyClientObjects -= OnClientLeaving;
+    }
+
+    private void OnClientLeaving(NetworkConnection conn)
+    {
+        if (Owner == conn)
+            RemoveOwnership();
     }
 
     public override void OnStartClient()

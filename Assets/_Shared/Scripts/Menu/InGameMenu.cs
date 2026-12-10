@@ -36,7 +36,10 @@ public class InGameMenu : MonoBehaviour
         manager = GetComponent<NetworkManager>();
         relay = GetComponent<RelayConnector>();
         if (manager != null)
+        {
             manager.ClientManager.OnClientConnectionState += OnClientState;
+            manager.ClientManager.RegisterBroadcast<LobbySelection>(OnLobby);
+        }
         if (resumeButton != null)
             resumeButton.onClick.AddListener(() => open = false);
         if (lobbyButton != null)
@@ -58,7 +61,15 @@ public class InGameMenu : MonoBehaviour
     private void OnDestroy()
     {
         if (manager != null && manager.ClientManager != null)
+        {
             manager.ClientManager.OnClientConnectionState -= OnClientState;
+            manager.ClientManager.UnregisterBroadcast<LobbySelection>(OnLobby);
+        }
+    }
+
+    private void OnLobby(LobbySelection msg, Channel channel)
+    {
+        LobbySelection.ServerIsDedicated = msg.Dedicated;
     }
 
     private bool InMenu()
@@ -73,8 +84,9 @@ public class InGameMenu : MonoBehaviour
         open = false;
         bool wasHost = manager != null && manager.ServerManager.Started;
         if (!wasHost && !leaving)
-            MainMenuController.PendingMessage = "DISCONNECTED FROM HOST";
+            MainMenuController.PendingMessage = LobbySelection.ServerIsDedicated ? "DISCONNECTED FROM SERVER" : "DISCONNECTED FROM HOST";
         leaving = false;
+        LobbySelection.ServerIsDedicated = false;
         if (Application.CanStreamedLevelBeLoaded(menuScene))
             UnitySceneManager.LoadScene(menuScene);
     }
@@ -92,10 +104,12 @@ public class InGameMenu : MonoBehaviour
         }
         else if (relay != null)
         {
+            leaving = true;
             relay.Stop();
         }
         else
         {
+            leaving = true;
             manager.ClientManager.StopConnection();
         }
     }
