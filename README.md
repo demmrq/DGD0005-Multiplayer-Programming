@@ -2,6 +2,12 @@
 
 DUO-BOT is a 2-player online co-op puzzle platformer made for the DGD0005 Multiplayer Programming course. Two robots, Bolt and Nut, escape a factory through 6 levels. Every level needs both players: one holds a button while the other crosses a bridge, one turns on a charger so the other can ride a lift, and both must stand in the exit to finish.
 
+## Videos
+
+- Part A, dedicated server: https://youtu.be/Hm0KhFhlkYo
+- Part B, listen server: https://youtu.be/Kco9_72y7fI
+- Trailer: https://youtu.be/NlqOmt9u8Do
+
 ## Two versions
 
 The game is the same in both versions (same levels, rules and scenes). Only the network setup differs. Each branch has its own README with step-by-step instructions.
